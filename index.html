@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+  <title>ClarityBio Studio｜生統視覺化工作站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css" />
+  <style>
+    html, body, #root {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: #66CCFF;
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+    }
+
+    /* Tombow Kids Sky-Blue Polka-Dot Splash Overlay while Pyodide loads packages */
+    #cb-loading-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #66CCFF;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.36) 2.2px, transparent 2.2px);
+      background-size: 26px 26px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #cb-loading-splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-card {
+      max-width: 520px;
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 32px;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 14px 0 rgba(0, 93, 207, 0.16), 0 24px 48px rgba(0, 65, 145, 0.14);
+      border: 4px solid #FFFFFF;
+    }
+    .splash-badge {
+      display: inline-block;
+      background: #FFD43B;
+      color: #1A1A1A;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .splash-mascot {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      animation: bobbing 1.8s ease-in-out infinite;
+    }
+    @keyframes bobbing {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    .splash-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #005DCF;
+      line-height: 1.35;
+    }
+    .splash-sub {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .splash-bar-track {
+      width: 100%;
+      height: 12px;
+      background: #E0F4FF;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .splash-bar-fill {
+      width: 42%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #005DCF, #FF673E, #FFD43B);
+      background-size: 200% 100%;
+      animation: loadingSlide 1.5s ease-in-out infinite;
+    }
+    @keyframes loadingSlide {
+      0% { transform: translateX(-80%); }
+      100% { transform: translateX(260%); }
+    }
+    .splash-tip {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    #cb-error-msg {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFF1F2;
+      color: #BE123C;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div id="cb-loading-splash">
+    <div class="splash-card">
+      <div class="splash-badge">CLARITYBIO STUDIO · BIOSTAT KIDS LAB</div>
+      <div class="splash-mascot">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="34" width="52" height="68" rx="10" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="4"/>
+          <rect x="20" y="50" width="52" height="38" fill="#005DCF" stroke="#1A1A1A" stroke-width="4"/>
+          <rect x="20" y="61" width="52" height="8" fill="#FFFFFF"/>
+          <rect x="20" y="72" width="52" height="7" fill="#1A1A1A"/>
+          <circle cx="38" cy="43" r="3" fill="#1A1A1A"/>
+          <circle cx="54" cy="43" r="3" fill="#1A1A1A"/>
+          <path d="M42 46 Q46 50 50 46" stroke="#FF673E" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <g transform="translate(76, 22) rotate(14)">
+            <polygon points="12,0 24,22 0,22" fill="#FFE0B2" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round"/>
+            <polygon points="12,0 17,9 7,9" fill="#FF673E"/>
+            <rect x="0" y="22" width="24" height="54" rx="4" fill="#FFD43B" stroke="#1A1A1A" stroke-width="3.5"/>
+            <rect x="0" y="68" width="24" height="12" rx="4" fill="#FF8A65" stroke="#1A1A1A" stroke-width="3.5"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="splash-title">正在開啟生統視覺化工作站…</h1>
+      <p class="splash-sub">
+        正在瀏覽器中載入 Python 生物統計與 Seaborn 繪圖引擎<br />
+        首次開啟約需 10～20 秒，完成後即可直接在網頁上使用全部 8 大模組！
+      </p>
+      <div class="splash-bar-track"><div class="splash-bar-fill"></div></div>
+      <p class="splash-tip" id="cb-loading-status">正在初始化統計套件（SciPy · Statsmodels · Seaborn）…</p>
+      <div id="cb-error-msg"></div>
+    </div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+
+    const splash = document.getElementById("cb-loading-splash");
+    const errorBox = document.getElementById("cb-error-msg");
+    const rootEl = document.getElementById("root");
+
+    function hideSplashWhenReady() {
+      if (!splash || splash.classList.contains("is-hidden")) return;
+      splash.classList.add("is-hidden");
+      setTimeout(() => {
+        if (splash && splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
+      }, 600);
+    }
+
+    // Watch for Streamlit's rendered app container so splash disappears smoothly once UI renders
+    const observer = new MutationObserver(() => {
+      const appView = rootEl.querySelector('[data-testid="stAppViewContainer"], .cb-kids-card, .cb-kids-header');
+      if (appView) {
+        observer.disconnect();
+        hideSplashWhenReady();
+      }
+    });
+    observer.observe(rootEl, { childList: true, subtree: true });
+
+    try {
+      await mount(
+        {
+          entrypoint: "app.py",
+          requirements: [
+            "numpy",
+            "pandas",
+            "scipy",
+            "statsmodels",
+            "matplotlib",
+            "seaborn",
+            "openpyxl",
+            "xlrd",
+            "Pillow",
+            "lxml",
+            "python-docx",
+          ],
+          files: {
+            "app.py": { url: "./app.py" },
+            "modules/__init__.py": "",
+            "modules/data_handler.py": { url: "./modules/data_handler.py" },
+            "modules/data_validator.py": { url: "./modules/data_validator.py" },
+            "modules/missing_cleaner.py": { url: "./modules/missing_cleaner.py" },
+            "modules/plot_advanced.py": { url: "./modules/plot_advanced.py" },
+            "modules/plot_engine.py": { url: "./modules/plot_engine.py" },
+            "modules/report_builder.py": { url: "./modules/report_builder.py" },
+            "modules/results_notebook.py": { url: "./modules/results_notebook.py" },
+            "modules/stats_advanced.py": { url: "./modules/stats_advanced.py" },
+            "modules/stats_engine.py": { url: "./modules/stats_engine.py" },
+            "modules/tombow_portal.py": { url: "./modules/tombow_portal.py" },
+            "modules/ui_theme.py": { url: "./modules/ui_theme.py" },
+            "sample_data/sample_biostat_data.csv": { url: "./sample_data/sample_biostat_data.csv" },
+            "sample_data/sample_biostat_workbook.xlsx": { url: "./sample_data/sample_biostat_workbook.xlsx" },
+          },
+          streamlitConfig: {
+            "client.toolbarMode": "minimal",
+            "browser.gatherUsageStats": false,
+            "theme.base": "light",
+            "theme.primaryColor": "#FF673E",
+            "theme.backgroundColor": "#66CCFF",
+            "theme.secondaryBackgroundColor": "#FFFFFF",
+            "theme.textColor": "#1A1A1A",
+            "theme.font": "sans serif",
+          },
+        },
+        rootEl
+      );
+      setTimeout(hideSplashWhenReady, 2500);
+    } catch (err) {
+      console.error("Failed to mount ClarityBio Studio:", err);
+      if (errorBox) {
+        errorBox.style.display = "block";
+        errorBox.textContent = "載入發生錯誤：" + (err && err.message ? err.message : String(err));
+      }
+    }
+  </script>
+</body>
+</html>
